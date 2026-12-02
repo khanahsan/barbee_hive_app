@@ -148,6 +148,15 @@ class Main extends StatelessWidget {
         initialRoute: initialRoute,
         getPages: Nav.routes,
         initialBinding: InitialBindings(),
+        // Without this, GetX falls back to Transition.native, which builds a
+        // fresh `const PageTransitionsTheme()` and so ignores this app's
+        // theme entirely. On Android that is the zoom transition, which
+        // paints a backdrop taken from colorScheme.surface -- white here,
+        // since no colours are set above. That backdrop is the white flash
+        // seen for the half second a screen takes to open, even though every
+        // screen paints itself black. A GetX transition animates the page
+        // itself and paints no backdrop of its own.
+        defaultTransition: Transition.cupertino,
         transitionDuration: const Duration(milliseconds: 500),
       ),
     );

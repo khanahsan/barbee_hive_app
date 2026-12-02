@@ -161,8 +161,14 @@ class ChatScreen extends StatelessWidget {
       ]),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          // Same black and same spinner colour as the loaded screen. Left on
+          // the theme defaults this was a white screen with a purple spinner,
+          // shown for as long as the two user documents took to arrive.
+          return Scaffold(
+            backgroundColor: Colors.black,
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.color4C4C4C),
+            ),
           );
         }
 

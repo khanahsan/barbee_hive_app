@@ -307,6 +307,36 @@ class ChatController extends GetxController {
         });
   }
 
+  /// True when [chat] holds a message this user has not read.
+  ///
+  /// The conversation list and the bottom nav both ask this, so the rule
+  /// lives here rather than being spelled out twice and drifting apart.
+  bool isChatUnread(Map<String, dynamic> chat) {
+    final lastMessage = chat['lastMessage']?.toString() ?? '';
+    if (lastMessage.isEmpty) return false;
+
+    // Your own message is not unread for you.
+    if (chat['lastMessageSenderId']?.toString() == currentUserId.value) {
+      return false;
+    }
+
+    final readBy = (chat['readBy'] as List?) ?? const [];
+    return !readBy.contains(currentUserId.value);
+  }
+
+  /// True when any chat has something unread, for the bottom nav's dot.
+  bool get hasUnreadChats {
+    // Read the whole list up front so an Obx around this registers it even
+    // when there are no chats: an Obx whose build reads nothing reactive
+    // throws, and renders a red error box where the widget should be.
+    final docs = chats.toList();
+
+    return docs.any((doc) {
+      final data = doc.data();
+      return data is Map<String, dynamic> && isChatUnread(data);
+    });
+  }
+
   /// Helper: generate consistent chat ID for any user pair
   // String generateChatId(String uid1, String uid2, String chatType) {
   //   if (chatType == 'employer_employee') {

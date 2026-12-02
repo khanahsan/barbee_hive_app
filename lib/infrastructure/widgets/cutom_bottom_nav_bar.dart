@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:barbee_hive_app/infrastructure/constants/app_colors.dart';
 import 'package:barbee_hive_app/infrastructure/constants/app_images.dart';
+import 'package:barbee_hive_app/presentation/bottom_nav/message/controller/chat_controller.dart';
+import 'package:get/get.dart';
 import 'package:my_responsive_ui/my_responsive_ui.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
@@ -81,15 +83,44 @@ class CustomBottomNavBar extends StatelessWidget {
               ),
 
               BottomNavigationBarItem(
-                icon: SvgPicture.asset(
-                  AppAssets.chatIcon,
-                  colorFilter: ColorFilter.mode(
-                    currentIndex == 3 ? AppColors.colorFF8600 : Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  height: 25.h,
-                  width: 25.w,
-                  fit: BoxFit.cover,
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    SvgPicture.asset(
+                      AppAssets.chatIcon,
+                      colorFilter: ColorFilter.mode(
+                        currentIndex == 3
+                            ? AppColors.colorFF8600
+                            : Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                      height: 25.h,
+                      width: 25.w,
+                      fit: BoxFit.cover,
+                    ),
+
+                    /// UNREAD DOT
+                    ///
+                    /// Positioned stays outside the Obx because it has to be a
+                    /// direct child of the Stack.
+                    Positioned(
+                      right: -3,
+                      top: -3,
+                      child: Obx(
+                        () =>
+                            Get.find<ChatController>().hasUnreadChats
+                                ? Container(
+                                  width: 8.r,
+                                  height: 8.r,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                  ),
+                                )
+                                : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ],
                 ),
                 label: "",
               ),

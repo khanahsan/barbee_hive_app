@@ -75,12 +75,7 @@ class MessageScreen extends GetView<ChatController> {
             final cachedImage = otherUser['image'] ?? '';
 
             final lastMessage = chat['lastMessage'] ?? "";
-            final readBy = (chat['readBy'] as List?) ?? const [];
-            final lastMessageSenderId = chat['lastMessageSenderId'] ?? '';
-            final isUnread =
-                lastMessage.toString().isNotEmpty &&
-                lastMessageSenderId != currentUserId &&
-                !readBy.contains(currentUserId);
+            final isUnread = controller.isChatUnread(chat);
 
             // Wrap each tile inside FutureBuilder
             return FutureBuilder(
